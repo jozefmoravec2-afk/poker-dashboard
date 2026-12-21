@@ -67,7 +67,7 @@ if(h!=pick)continue
 let verb=!k&&p==5&&!v?'Check':acts[k]
 $('nameH').textContent=h+' · '+(pair?'pár':s?'suited':'offsuit')
 $('money').textContent='Stack '+cash(d)
-$('cards').innerHTML='<strong>'+R[a]+'<br>♣</strong><strong>'+R[b]+'<br>'+(s?'♣':'♠')+'</strong>'
+$('cards').innerHTML='<strong>'+R[a]+'<br>♣</strong><strong style="color:'+(s?'#142335':'#c51639')+'">'+R[b]+'<br>'+(s?'♣':'♥')+'</strong>'
 $('action').className='a'+k;$('action').innerHTML=verb+(size?' '+(k==2?'+ ':'na ')+cash(size):'')+'<div>'+size+' BB '+(k==2?'doplatok':k?'celkovo':'navyše')+'</div>'
 $('eq').textContent='≈ '+e[i][j]+' %';$('bar').value=e[i][j]
 $('reason').textContent=verb=='Check'?'Flop môžeš vidieť zadarmo.':[
