@@ -1,0 +1,89 @@
+<!doctype html><html lang=sk><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Preflop • 6-max</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1130px;background:#0b1018;color:#edf3fa;font:15px system-ui;padding:3vw}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{margin-bottom:24px}h1{margin:0;letter-spacing:-1.4px}small,label,summary{color:#a7b6ca;font-size:13px}b,summary{color:#63e4be}section,nav,details{background:#131c29;border:1px solid #273447;border-radius:18px;padding:20px}nav{margin-bottom:16px}label{flex:1;min-width:120px}select,button{cursor:pointer;color:inherit;font:inherit;border:0;border-radius:7px;background:#253349;padding:9px}select{display:block;width:100%;margin-top:6px;color:white;font-weight:600}main{display:grid;grid-template-columns:1.75fr 1fr;gap:16px}#grid{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin:17px 0}#grid button{padding:0;aspect-ratio:1.12;font-size:clamp(10px,1.12vw,14px);font-weight:700;border-radius:5px}button:hover{filter:brightness(1.28)}.a0{background:#273345;color:#aab8ca}.a1{background:#58d9b1;color:#072d27}.a2{background:#85baff;color:#112745}.a3{background:#c2a2ff;color:#27134b}.a4{background:#ffbc69;color:#422509}[aria-pressed=true]{outline:2px solid white;outline-offset:1px;z-index:1}i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}#cards{display:flex;justify-content:center;padding:25px;background:radial-gradient(ellipse,#26574d,transparent 70%)}#cards strong{background:#fbfaf4;color:#142335;font:700 33px Georgia;padding:9px;width:78px;height:103px;border-radius:9px;box-shadow:0 6px 15px #0005;transform:rotate(-8deg)}#cards strong+strong{transform:rotate(8deg);margin-left:-5px}#action{padding:15px;border-radius:11px;text-align:center;font-size:24px;font-weight:800}#action div{font-size:14px;font-weight:500;margin-top:5px}p{line-height:1.55;color:#bac8da;font-size:14px}hr{border:0;border-top:1px solid #334054;margin:20px 0}meter{width:100%;height:18px;accent-color:#58d9b1}details{margin-top:15px}summary{cursor:pointer}#quick button{margin:4px;font-size:13px}@media(max-width:800px){main{grid-template-columns:1fr}section,nav{padding:12px}#grid{gap:2px}#grid button{font-size:clamp(9px,2.65vw,15px);aspect-ratio:.96}#cards{padding:10px}#cards strong{height:66px;width:52px;font-size:21px}header{margin:14px 0}h1{font-size:24px}}
+</style>
+<header><h1><b>♠</b> Preflop <small> / 6‑MAX CASH</small></h1><div id=quick>Moje ruky </div></header>
+<nav><label>Blindy €<select id=blind></select></label><label>Efektívny stack<select id=stack></select></label><label>Moja pozícia<select id=pos></select></label><label>Predo mnou<select id=spot></select></label></nav>
+<section style="margin-bottom:16px"><div class=row><strong>Štýl hry · <b id=mode></b></strong><span>Hrané ruky <b id=pct></b></span><button id=reset>↺ Štandard</button></div><input aria-label="Šírka preflop range" id=styleRange type=range min=-2 max=2 step=1 value=0 style="width:100%;margin:16px 0 4px;accent-color:#58d9b1;cursor:pointer"><div class=row><small>Tight</small><small>Štandard</small><small>Loose-aggressive</small></div><p id=stats style="margin-bottom:0"></p></section><main><section><div class=row><strong>Štartovacie ruky</strong><small>Vyber kombináciu</small></div><div id=grid></div><div class=row id=legend></div><p>↗ Nad diagonálou sú karty rovnakej farby (s). Pod ňou sú rôzne farby (o). Na diagonále sú páry.</p></section>
+<section aria-live=polite><div class=row><strong id=nameH></strong><small id=money></small></div><div id=cards></div><div id=action></div><p id=reason></p><hr><div class=row>Preflop equity <b id=eq></b></div><meter id=bar max=100></meter><small>Odhad proti jednej náhodnej ruke pri dohraní do rivera. Proti raiseu môže byť výrazne nižší.</small><hr><div id=seat></div><p id=hint></p></section></main>
+<details><summary>Ako čítať sizing a pozície</summary><p>Percentá rátajú všetkých 1 326 kombinácií. Bezplatný check na BB sa do hraných rúk nezapočítava. Efektívny stack je menší zo stackov pred zaplatením blindov. Raise a 3-bet uvádzam ako celkovú sumu, call ako doplatok. 3-bet je ďalšie zvýšenie po súperovom raise. Pri BB bez raisu rátam s tým, že SB iba doplatil. Pri raise rátam s jedným súperom bez ďalších callov.</p><p>UTG hrá prvý, HJ je dve miesta pred buttonom, CO jedno pred ním. BTN je dealer. SB a BB platia malý a veľký blind. Pri stole s menším počtom hráčov vynechaj prvé pozície.</p><p>Tréningová pomôcka so zjednodušenými rozsahmi pre 6-max bez ante. Nezahŕňa rake, konkrétne štatistiky súperov ani turnajové výplaty. Farby ukazujú jednu typickú akciu bez miešania frekvencií. Equity je zaokrúhlená. T znamená desiatku.</p></details>
+<script>
+const $=id=>document.getElementById(id),R='AKQJT98765432',acts=['Fold','Raise','Call','3-bet','All-in'],seats=['UTG','HJ','CO','BTN','SB','BB'],e=[
+[85,67,66,65,64,63,62,61,60,60,59,58,57],
+[65,82,63,63,62,60,58,58,57,56,55,54,53],
+[64,61,80,60,60,58,56,55,54,53,52,51,50],
+[64,60,58,77,58,56,54,53,52,50,49,48,47],
+[63,59,57,55,75,54,52,51,49,48,47,45,45],
+[61,58,55,53,52,72,51,49,47,46,44,43,42],
+[60,56,54,51,50,48,69,48,46,44,43,41,40],
+[59,55,52,50,48,46,45,66,46,44,42,40,38],
+[58,54,51,48,46,44,43,43,63,43,42,40,38],
+[58,53,50,47,45,43,41,41,41,60,41,40,38],
+[56,52,49,46,43,41,40,39,39,38,57,38,37],
+[56,51,48,45,42,40,38,37,37,37,35,54,36],
+[55,50,47,44,41,39,37,35,34,34,33,32,50]]
+let pick='KJs'
+function options(id,list,n){$(id).innerHTML=list.map(x=>'<option>'+x+'</option>').join('');$(id).selectedIndex=n}
+options('blind',['0,01 / 0,02','0,02 / 0,04','0,05 / 0,10','0,10 / 0,20','0,25 / 0,50'],2)
+options('stack',[10,15,20,25,30,40,50,75,100,150].map(n=>n+' BB'),3)
+options('pos',seats,2)
+function spots(){let p=$('pos').selectedIndex;options('spot',[p==5?'SB doplatil':'Všetci fold',...(p?['Open 2 BB','Open 2,5 BB','Open 3 BB','Open 5 BB']:[])],0)}
+spots()
+$('legend').innerHTML=acts.map((x,i)=>'<small><i class=a'+i+'></i>'+x+'</small>').join('')
+$('styleRange').oninput=()=>draw()
+$('reset').onclick=()=>{$('styleRange').value=0;draw()}
+function draw(){
+let t=Number($('styleRange').value),counts=[0,0,0,0,0]
+$('mode').textContent=['Tight','Opatrný','Štandard','Aktívny','Loose-aggressive'][t+2]
+let p=$('pos').selectedIndex,d=parseInt($('stack').value),bb=[2,4,10,20,50][$('blind').selectedIndex],v=[0,2,2.5,3,5][$('spot').selectedIndex],cash=n=>(Math.round(n*bb)/100).toFixed(2).replace('.',',')+' €',paid=p==5?1:p==4?.5:0
+$('grid').innerHTML=''
+for(let i=0;i<13;i++)for(let j=0;j<13;j++){
+let a=Math.min(i,j),b=Math.max(i,j),s=i<j,h=R[a]+R[b]+(i==j?'':s?'s':'o'),pair=i==j,
+open=pair?b<=[9,10,12,12,12,12][p]-(d<20&&p<3?2:0):
+b<=((s?[[5,4,3,4],[12,5,4,4,5],[12,7,5,5,6,6,7],[12,12,9,8,7,8,9,9,10],[12,10,8,7,7,7,8,9],[12,12,9,8,7,8,9,9]]:[[3,2],[4,2],[5,3,3],[12,6,5,5,5],[9,5,4,4],[12,6,5,5,5]])[p][a]??-1)
+if(d<=15&&a>=4&&!pair)open=false
+let premium=d<=15&&(h=="TT"||h=="AQo")||pair&&a<=3||a==0&&(b==1||s&&b==2),wide=p>=4&&v<=3,
+raise=premium||wide&&(h=='AQo'||h=='TT'||h=='AJs'),
+call=pair&&a<=(d>=50?12:6)||a==0&&b<=3||s&&a<=2&&b<=4||h=='KQo'||s&&d>=40&&b-a==1&&b<=8||p==5&&open&&v<=2.5,
+k=v?raise?3:call&&v<5&&d>=15?2:0:open?1:0,
+size=k==3?v*(p>=4?3.5:3):k==2?v-paid:k==1?p>=4?3:d<=30?2:2.5:0
+if((k==3&&size>=d*.33)||(k==1&&d==10&&p!=5)){k=4;size=d}
+let score=e[i][j]+(pair?6:0)+(s?3:0)+(s&&b-a==1&&d>=40?4:0)
+if(t<0&&k&&!premium&&score<(v?(v>=5?76:p==5?57:62):[63,61,57,51,53,51][p])+(t==-2?4:0)){k=0;size=0}
+if(t>0){
+let extra=pair||s&&(b-a<=2||a<=2)||a==0&&b<=[3,4,5,12,6,6][p]+t||a<=2&&b<=3+t
+if(!v&&!k&&extra&&score>=[65,63,60,55,56,55][p]-3*t+(d<=15?5:0)){
+k=d==10&&p!=5?4:1;size=k==4?d:p>=4?3:d<=30?2:2.5
+}
+if(v){
+if(!k&&extra&&score>=(v==3?63:61)-(p==5?3:0)-2*t&&d>=20&&v<=3){k=2;size=v-paid}
+if((k==2||!k)&&v<=3&&((score>=71-2*t&&(pair||a==0||s))||(d>=50&&s&&a==0&&b>=9&&b<=8+t))){
+size=v*(p>=4?3.5:3);k=3;if(size>=d*.33){k=4;size=d}}
+if(!k&&v==5&&score>=79-t*3&&d>=40){k=2;size=v-paid}
+}}
+counts[k]+=pair?6:s?4:12
+let btn=document.createElement('button');btn.textContent=h;btn.className='a'+k;btn.onclick=()=>{pick=h;draw()};btn.setAttribute('aria-pressed',h==pick);$('grid').append(btn)
+if(h!=pick)continue
+let verb=!k&&p==5&&!v?'Check':acts[k]
+$('nameH').textContent=h+' · '+(pair?'pár':s?'suited':'offsuit')
+$('money').textContent='Stack '+cash(d)
+$('cards').innerHTML='<strong>'+R[a]+'<br>♣</strong><strong>'+R[b]+'<br>'+(s?'♣':'♠')+'</strong>'
+$('action').className='a'+k;$('action').innerHTML=verb+(size?' '+(k==2?'+ ':'na ')+cash(size):'')+'<div>'+size+' BB '+(k==2?'doplatok':k?'celkovo':'navyše')+'</div>'
+$('eq').textContent='≈ '+e[i][j]+' %';$('bar').value=e[i][j]
+$('reason').textContent=verb=='Check'?'Flop môžeš vidieť zadarmo.':[
+'Pri tejto pozícii a cene je ruka mimo základného výberu.',p>=2?'Otvor pot a skús získať blindy. Drž rovnaký sizing aj so silnejšími rukami.':'Za tebou je viac hráčov. Otváraj užší výber rúk.',
+'Dorovnaj jeden open. Pri ďalšom raise prehodnoť silu ruky.',
+'Zvýš pre value. Slabšie ruky môžu dorovnať.',
+'Pri tomto stacku by menší raise viazal veľkú časť žetónov.'][k]
+if(k==3&&!premium)$('reason').textContent='Agresívny 3-bet má zmysel najmä proti širokému openu, ktorý často zahodí.'
+$('seat').textContent=seats[p]+' · '+['Under the gun','Hijack','Cutoff','Button','Small blind','Big blind'][p]
+$('hint').textContent=['Prvý na rade preflop.','Dve miesta pred buttonom.','Jedno miesto pred buttonom.','Po flope konáš posledný.','Po flope konáš prvý.','V pote už máš 1 BB.'][p]+(v?' Proti openu z UTG hraj hraničné ruky opatrnejšie.':'')
+}
+let percent=x=>(100*x/1326).toFixed(1).replace('.',',')+' %'
+$('pct').textContent=percent(1326-counts[0])
+$('stats').textContent='Raise / 3-bet / all-in '+percent(counts[1]+counts[3]+counts[4])+'  ·  Call '+percent(counts[2])+'  ·  '+(p==5&&!v?'Check':'Fold')+' '+percent(counts[0])
+}
+for(let h of ['KJs','KK','87s','64s']){let el=document.createElement('button');el.textContent=h;el.onclick=()=>{pick=h;draw()};$('quick').append(el)}
+document.querySelector('nav').onchange=ev=>{if(ev.target.id=='pos')spots();draw()};draw()
+</script></html>
+
